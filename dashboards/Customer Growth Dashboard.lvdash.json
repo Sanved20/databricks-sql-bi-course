@@ -1,0 +1,338 @@
+{
+  "datasets": [
+    {
+      "name": "2f38884f",
+      "displayName": "customers",
+      "config": {
+        "version": "1.1",
+        "source": "learn_get_started_da_sanvedpaladhi.retail.customers",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "81600073",
+      "displayName": "Customer Count",
+      "queryLines": [
+        "-- Return one row per state so the State filter can scope customer counts\r\n",
+        "SELECT\r\n",
+        "  state,\r\n",
+        "  COUNT(*) AS Total_Customers,\r\n",
+        "  25000 AS Customer_Goal\r\n",
+        "FROM learn_get_started_da_sanvedpaladhi.retail.customers\r\n",
+        "GROUP BY state;"
+      ],
+      "catalog": "learn_get_started_da_sanvedpaladhi",
+      "schema": "retail"
+    },
+    {
+      "name": "b17dfd9f",
+      "displayName": "Monthly Trend",
+      "queryLines": [
+        "-- TODO: One row per month with Monthly_Revenue and Order_Count\r\n",
+        "SELECT\r\n",
+        "  date_format(order_date, 'yyyy-MM') AS Month,\r\n",
+        "  SUM(total_price) AS Monthly_Revenue,\r\n",
+        "  COUNT(*)             AS Order_Count\r\n",
+        "FROM learn_get_started_da_sanvedpaladhi.retail.sales\r\n",
+        "GROUP BY Month\r\n",
+        "ORDER BY Month ASC;"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "6622d901",
+      "displayName": "Untitled page",
+      "layout": [
+        {
+          "widget": {
+            "name": "customer-growth",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "81600073",
+                  "fields": [
+                    {
+                      "name": "max(Customer_Goal)",
+                      "expression": "MAX(`Customer_Goal`)"
+                    },
+                    {
+                      "name": "sum(Total_Customers)",
+                      "expression": "SUM(`Total_Customers`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "**Customer Growth**",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(Total_Customers)",
+                  "style": {
+                    "rules": [
+                      {
+                        "condition": {
+                          "operand": {
+                            "type": "data-value",
+                            "value": "25000"
+                          },
+                          "operator": "<="
+                        },
+                        "foreground": {
+                          "themeColorType": "visualizationColors",
+                          "position": 4
+                        }
+                      },
+                      {
+                        "condition": {
+                          "operand": {
+                            "type": "data-value",
+                            "value": "25000"
+                          },
+                          "operator": ">"
+                        },
+                        "foreground": "#00A972"
+                      }
+                    ]
+                  }
+                },
+                "target": {
+                  "fieldName": "max(Customer_Goal)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 1,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "revenue-orders-by-month",
+            "queries": [
+              {
+                "name": "combo_primary_1",
+                "query": {
+                  "datasetName": "b17dfd9f",
+                  "fields": [
+                    {
+                      "name": "Month",
+                      "expression": "`Month`"
+                    },
+                    {
+                      "name": "sum(Monthly_Revenue)",
+                      "expression": "SUM(`Monthly_Revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "combo_secondary_1",
+                "query": {
+                  "datasetName": "b17dfd9f",
+                  "fields": [
+                    {
+                      "name": "Month",
+                      "expression": "`Month`"
+                    },
+                    {
+                      "name": "sum(Order_Count)",
+                      "expression": "SUM(`Order_Count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "**Revenue and Orders by Month**",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "combo",
+              "encodings": {
+                "x": {
+                  "fieldName": "Month",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "primary": {
+                    "scale": {
+                      "type": "quantitative"
+                    },
+                    "layers": [
+                      {
+                        "visual": "bar",
+                        "encodings": {
+                          "value": {
+                            "fields": [
+                              {
+                                "fieldName": "sum(Monthly_Revenue)",
+                                "displayName": "Revenue"
+                              }
+                            ]
+                          }
+                        },
+                        "queryName": "combo_primary_1"
+                      }
+                    ],
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "USD",
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    }
+                  },
+                  "secondary": {
+                    "scale": {
+                      "type": "quantitative"
+                    },
+                    "layers": [
+                      {
+                        "visual": "line",
+                        "encodings": {
+                          "value": {
+                            "fields": [
+                              {
+                                "fieldName": "sum(Order_Count)",
+                                "displayName": "Orders"
+                              }
+                            ]
+                          }
+                        },
+                        "queryName": "combo_secondary_1"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 4,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "state",
+            "queries": [
+              {
+                "name": "dashboards/01f1f8cca5f81f0ba2f0f515c0d81b8e/datasets/01f1f8d0044e110cbe8bd47c0bd0fc6b_state",
+                "query": {
+                  "datasetName": "2f38884f",
+                  "fields": [
+                    {
+                      "name": "state",
+                      "expression": "`state`"
+                    },
+                    {
+                      "name": "state_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "state_customer_count",
+                "query": {
+                  "datasetName": "81600073",
+                  "fields": [
+                    {
+                      "name": "state",
+                      "expression": "`state`"
+                    },
+                    {
+                      "name": "state_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:left;display:block;\">State</span>\n<p>&nbsp;</p>\n",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "state",
+                    "queryName": "dashboards/01f1f8cca5f81f0ba2f0f515c0d81b8e/datasets/01f1f8d0044e110cbe8bd47c0bd0fc6b_state"
+                  },
+                  {
+                    "fieldName": "state",
+                    "queryName": "state_customer_count"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
